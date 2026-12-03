@@ -1,8 +1,30 @@
 // Integration tests for Recipe ch02.001: String Formatting
+// Testing real-world usage scenarios
 
 use std::testing::*;
 
 #[test]
-fun test_integration() {
-    // TODO: Test real-world usage scenarios
+fun test_main_function_executes() {
+    // Test that main function can execute without panic
+    main();
+    assert!(true);
+}
+
+#[test]
+fun test_main_output_contains_greetings() {
+    // Test that main prints the formatted greeting and CSV line
+    let output = capture_stdout(|| {
+        main();
+    });
+
+    assert!(output.contains("Hello, Alice!"));
+    assert!(output.contains("Alice,30,Engineer"));
+}
+
+#[test]
+fun test_signup_message_scenario() {
+    // Real-world scenario: build a signup record from user input
+    let name = format_full_name("Alice", "Smith");
+    let line = format_message(&name, 30);
+    assert_eq!(line, "Alice Smith is 30 years old");
 }

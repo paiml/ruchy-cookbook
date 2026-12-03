@@ -1,8 +1,29 @@
 // Integration tests for Recipe ch02.002: String Slicing and Concatenation
+// Testing real-world usage scenarios
 
 use std::testing::*;
 
 #[test]
-fun test_integration() {
-    // TODO: Test real-world usage scenarios
+fun test_main_function_executes() {
+    // Test that main function can execute without panic
+    main();
+    assert!(true);
+}
+
+#[test]
+fun test_filename_extension_scenario() {
+    // Real-world scenario: split a filename into stem and extension
+    let name = "report.pdf";
+    let stem = get_substring(name, 0, 6);
+    let ext = skip_first_n_chars(name, 7);
+    assert_eq!(stem, "report");
+    assert_eq!(ext, "pdf");
+    assert!(check_ends_with(name, ".pdf"));
+}
+
+#[test]
+fun test_build_path_scenario() {
+    // Real-world scenario: assemble a path from parts
+    let parts = vec!["data", "/", "logs", "/", "app.log"];
+    assert_eq!(concat_all(parts), "data/logs/app.log");
 }

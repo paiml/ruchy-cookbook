@@ -1,9 +1,9 @@
 # Recipe ch02.002: String Slicing and Concatenation
 
-**Difficulty**: TODO
-**Test Coverage**: TODO%
-**Mutation Score**: TODO%
-**PMAT Grade**: TODO
+**Difficulty**: Beginner
+**Test Coverage**: not yet measured
+**Mutation Score**: not yet measured
+**PMAT Grade**: not yet measured
 
 ## TDD Workflow
 

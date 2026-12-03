@@ -1,12 +1,40 @@
 // Property-based tests for Recipe ch02.002: String Slicing and Concatenation
+// Testing invariant properties of slicing and concatenation
 
 use std::testing::proptest::*;
 
 #[proptest]
-fun test_solution_properties(input: String) {
-    // TODO: Define invariant properties
-    let result = solution();
-    // Property tests verify invariants across random inputs
+fun test_first_chars_is_prefix(s: String, n: usize) {
+    // Property: get_first_n_chars is always a prefix of the input
+    let result = get_first_n_chars(&s, n);
+    assert!(s.starts_with(&result));
 }
 
-// TODO: Add 3-5 property tests
+#[proptest]
+fun test_first_and_skip_recombine(s: String, n: usize) {
+    // Property: first n chars followed by the rest reproduces the input
+    let head = get_first_n_chars(&s, n);
+    let tail = skip_first_n_chars(&s, n);
+    assert_eq!(concat_two(&head, &tail), s);
+}
+
+#[proptest]
+fun test_concat_two_length_is_sum(a: String, b: String) {
+    // Property: concatenation length equals the sum of input lengths
+    let result = concat_two(&a, &b);
+    assert_eq!(result.len(), a.len() + b.len());
+}
+
+#[proptest]
+fun test_repeat_length_scales(s: String, count: usize) {
+    // Property: repeat_string produces count copies of the input
+    let result = repeat_string(&s, count);
+    assert_eq!(result.len(), s.len() * count);
+}
+
+#[proptest]
+fun test_concat_with_space_ends_with_suffix(a: String, b: String) {
+    // Property: the result of concat_with_space ends with the second string
+    let result = concat_with_space(&a, &b);
+    assert!(check_ends_with(&result, &b));
+}

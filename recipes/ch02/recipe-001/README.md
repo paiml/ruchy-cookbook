@@ -1,9 +1,9 @@
 # Recipe ch02.001: String Formatting
 
-**Difficulty**: TODO
-**Test Coverage**: TODO%
-**Mutation Score**: TODO%
-**PMAT Grade**: TODO
+**Difficulty**: Beginner
+**Test Coverage**: not yet measured
+**Mutation Score**: not yet measured
+**PMAT Grade**: not yet measured
 
 ## TDD Workflow
 

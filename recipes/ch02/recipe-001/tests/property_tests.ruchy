@@ -1,12 +1,41 @@
 // Property-based tests for Recipe ch02.001: String Formatting
+// Testing invariant properties of the formatting functions
 
 use std::testing::proptest::*;
 
 #[proptest]
-fun test_solution_properties(input: String) {
-    // TODO: Define invariant properties
-    let result = solution();
-    // Property tests verify invariants across random inputs
+fun test_greeting_wraps_name(name: String) {
+    // Property: format_greeting always prefixes "Hello, " and suffixes "!"
+    let result = format_greeting(&name);
+    assert!(result.starts_with("Hello, "));
+    assert!(result.ends_with("!"));
 }
 
-// TODO: Add 3-5 property tests
+#[proptest]
+fun test_full_name_contains_both_parts(first: String, last: String) {
+    // Property: the full name contains both parts separated by one space
+    let result = format_full_name(&first, &last);
+    assert_eq!(result, format!("{} {}", first, last));
+}
+
+#[proptest]
+fun test_concat_length_is_sum(a: String, b: String) {
+    // Property: concatenation length equals the sum of input lengths
+    let result = concat_strings(&a, &b);
+    assert_eq!(result.len(), a.len() + b.len());
+}
+
+#[proptest]
+fun test_csv_is_comma_join(values: Vec<String>) {
+    // Property: build_csv equals the values joined with commas (empty input gives "")
+    let refs: Vec<&str> = values.iter().map(|v| v.as_str()).collect();
+    let result = build_csv(refs.clone());
+    assert_eq!(result, refs.join(","));
+}
+
+#[proptest]
+fun test_template_always_contains_value(name: String, value: i32) {
+    // Property: the template output always contains the numeric value
+    let result = format_template(&name, value);
+    assert!(result.contains(&format!("Value: {}", value)));
+}
