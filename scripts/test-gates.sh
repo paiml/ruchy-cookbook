@@ -64,9 +64,9 @@ assert_fails "test-all-recipes.sh rejects 0 recipes (anti-vacuity)" \
 GOOD_WS="$WORK_DIR/good_ws"
 mkdir -p "$GOOD_WS/recipes/ch01/recipe-001/tests"
 cat > "$GOOD_WS/recipes/ch01/recipe-001/tests/unit_tests.ruchy" <<'EOF'
-#[test]
+@test("addition works")
 fun test_addition() {
-    assert_eq!(1 + 1, 2)
+    assert_eq(1 + 1, 2, "1 + 1 should equal 2")
 }
 EOF
 assert_passes "test-all-recipes.sh passes on valid ruchy test recipe" \
