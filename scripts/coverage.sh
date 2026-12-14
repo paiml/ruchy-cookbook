@@ -18,6 +18,7 @@ mkdir -p docs/quality/coverage-reports
 
 total_coverage=0
 recipe_count=0
+failed_count=0
 min_coverage=85
 
 for recipe_dir in recipes/ch*/recipe-*/; do
@@ -47,11 +48,23 @@ for recipe_dir in recipes/ch*/recipe-*/; do
         cp coverage_output.txt "../../docs/quality/coverage-reports/${recipe_name//\//-}.txt" || true
     else
         echo -e "${RED}❌ Coverage generation failed${NC}"
+        failed_count=$((failed_count + 1))
     fi
 
     cd - > /dev/null
     echo ""
 done
+
+# Fail closed: zero measured recipes (anti-vacuity) or any recipe that failed to measure
+if [ "$((recipe_count + failed_count))" -eq 0 ]; then
+    echo -e "${RED}❌ FAILED: No recipes found (anti-vacuity gate)${NC}" >&2
+    exit 1
+fi
+
+if [ "$failed_count" -gt 0 ]; then
+    echo -e "${RED}❌ FAILED: $failed_count recipe(s) failed coverage generation${NC}" >&2
+    exit 1
+fi
 
 # Calculate average
 if [ $recipe_count -gt 0 ]; then
@@ -69,7 +82,4 @@ if [ $recipe_count -gt 0 ]; then
         echo -e "${RED}❌ Coverage below requirement${NC}"
         exit 1
     fi
-else
-    echo -e "${YELLOW}⚠️  No recipes found${NC}"
-    exit 0
 fi
