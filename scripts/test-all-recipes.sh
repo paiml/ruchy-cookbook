@@ -35,8 +35,16 @@ for recipe_dir in recipes/ch*/recipe-*/; do
 
     echo -e "${CYAN}Testing: $recipe_name${NC}"
 
-    # Trust the exit status, not the output text: ruchy's own success/failure wording is not a contract.
-    if (cd "$recipe_dir" && ruchy test); then
+    # Pass only on exit 0 AND positive evidence in the real output: a "Passed: N" line in the
+    # Test Results block with N >= 1 (ruchy counts test files there). Exit 0 with no count fails.
+    if out="$(cd "$recipe_dir" && ruchy test 2>&1)"; then
+        rc=0
+    else
+        rc=$?
+    fi
+    printf '%s\n' "$out"
+    passed_n="$(printf '%s\n' "$out" | awk '/^[[:space:]]*Passed:[[:space:]]*[0-9]+[[:space:]]*$/ { n = $2; c++ } END { print (c == 1 ? n : 0) }')"
+    if [ "$rc" -eq 0 ] && [ "$passed_n" -ge 1 ]; then
         echo -e "${GREEN}✅ PASSED${NC}"
         passed=$((passed + 1))
     else

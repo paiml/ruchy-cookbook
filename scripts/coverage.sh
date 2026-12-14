@@ -35,8 +35,25 @@ for recipe_dir in recipes/ch*/recipe-*/; do
     cd "$recipe_dir"
 
     if ruchy test --coverage > "$report_file" 2>&1; then
-        # First percentage in the report, integer or decimal (e.g. "100%" or "92.5%")
-        coverage="$(awk 'match($0, /[0-9]+(\.[0-9]+)?%/) { s = substr($0, RSTART, RLENGTH - 1); print s; exit }' "$report_file")"
+        # Read the percentage only from lines that name coverage (e.g. "Overall Coverage: 92.5%").
+        # Zero such lines, a coverage line with other than one percentage, or coverage lines that
+        # disagree numerically leave no measured value, which fails the recipe below.
+        if ! coverage="$(awk '
+            tolower($0) ~ /coverage/ {
+                line = $0
+                n = gsub(/[0-9]+(\.[0-9]+)?%/, "&", line)
+                if (n == 0) next
+                if (n != 1) { bad = 1; next }
+                match($0, /[0-9]+(\.[0-9]+)?%/)
+                text = substr($0, RSTART, RLENGTH - 1)
+                count++
+                if (count == 1) { first = text; firstnum = text + 0 }
+                else if (text + 0 != firstnum) bad = 1
+            }
+            END { if (count == 0 || bad) exit 1; print first }
+        ' "$report_file")"; then
+            coverage=""
+        fi
 
         if [ -z "$coverage" ]; then
             echo -e "${RED}❌ Coverage percentage not found in report${NC}"
