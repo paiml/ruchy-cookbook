@@ -32,11 +32,12 @@ clean: ## Remove all build artifacts
 
 test: ## Test all recipes compile and run
 	@echo "$(CYAN)🧪 Testing all recipes...$(NC)"
-	@if command -v ruchy &> /dev/null; then \
+	@if command -v ruchy >/dev/null 2>&1; then \
 		./scripts/test-all-recipes.sh; \
 	else \
-		echo "$(YELLOW)⚠️  Ruchy not installed - skipping recipe tests$(NC)"; \
+		echo "$(RED)❌ Ruchy not installed - cannot test recipes$(NC)"; \
 		echo "$(YELLOW)    Install Ruchy from https://ruchy-lang.org$(NC)"; \
+		exit 1; \
 	fi
 
 test-recipe: ## Test specific recipe: make test-recipe RECIPE=ch01/001
@@ -46,7 +47,7 @@ test-recipe: ## Test specific recipe: make test-recipe RECIPE=ch01/001
 		echo "$(YELLOW)Usage: make test-recipe RECIPE=ch01/001$(NC)"; \
 		exit 1; \
 	fi
-	@if command -v ruchy &> /dev/null; then \
+	@if command -v ruchy >/dev/null 2>&1; then \
 		cd recipes/$(RECIPE) && ruchy test; \
 	else \
 		echo "$(YELLOW)⚠️  Ruchy not installed$(NC)"; \
@@ -56,21 +57,23 @@ test-recipe: ## Test specific recipe: make test-recipe RECIPE=ch01/001
 coverage: ## Generate coverage reports for all recipes
 	@echo "$(CYAN)📊 Generating coverage reports...$(NC)"
 	@mkdir -p docs/quality/coverage-reports
-	@if command -v ruchy &> /dev/null; then \
+	@if command -v ruchy >/dev/null 2>&1; then \
 		./scripts/coverage.sh; \
 	else \
-		echo "$(YELLOW)⚠️  Ruchy not installed - skipping coverage$(NC)"; \
+		echo "$(RED)❌ Ruchy not installed - cannot measure coverage$(NC)"; \
+		exit 1; \
 	fi
 
 mutation-test: ## Run mutation testing (80%+ required)
 	@echo "$(CYAN)🧬 Running mutation tests...$(NC)"
 	@mkdir -p docs/quality/mutation-reports
-	@if command -v cargo-mutants &> /dev/null; then \
+	@if command -v cargo-mutants >/dev/null 2>&1; then \
 		cargo mutants --test-tool=ruchy-test --minimum-score 80 \
 			--output docs/quality/mutation-reports/; \
 	else \
-		echo "$(YELLOW)⚠️  cargo-mutants not installed$(NC)"; \
+		echo "$(RED)❌ cargo-mutants not installed - cannot run mutation tests$(NC)"; \
 		echo "$(YELLOW)    Install: cargo install cargo-mutants$(NC)"; \
+		exit 1; \
 	fi
 
 mutation-test-recipe: ## Mutation test specific recipe: make mutation-test-recipe RECIPE=ch01/001
@@ -79,7 +82,7 @@ mutation-test-recipe: ## Mutation test specific recipe: make mutation-test-recip
 		echo "$(RED)❌ Error: RECIPE not specified$(NC)"; \
 		exit 1; \
 	fi
-	@if command -v cargo-mutants &> /dev/null; then \
+	@if command -v cargo-mutants >/dev/null 2>&1; then \
 		cd recipes/$(RECIPE) && cargo mutants --minimum-score 80; \
 	else \
 		echo "$(YELLOW)⚠️  cargo-mutants not installed$(NC)"; \
@@ -90,11 +93,12 @@ mutation-test-recipe: ## Mutation test specific recipe: make mutation-test-recip
 
 pmat-analyze: ## Run PMAT quality analysis (A+ required)
 	@echo "$(CYAN)🔍 Running PMAT analysis...$(NC)"
-	@if command -v pmat &> /dev/null; then \
+	@if command -v pmat >/dev/null 2>&1; then \
 		pmat analyze --min-grade A+; \
 	else \
-		echo "$(YELLOW)⚠️  PMAT not installed$(NC)"; \
+		echo "$(RED)❌ PMAT not installed - cannot run analysis$(NC)"; \
 		echo "$(YELLOW)    Install: cargo install pmat$(NC)"; \
+		exit 1; \
 	fi
 
 pmat-analyze-recipe: ## PMAT analysis for specific recipe: make pmat-analyze-recipe RECIPE=ch01/001
@@ -103,7 +107,7 @@ pmat-analyze-recipe: ## PMAT analysis for specific recipe: make pmat-analyze-rec
 		echo "$(RED)❌ Error: RECIPE not specified$(NC)"; \
 		exit 1; \
 	fi
-	@if command -v pmat &> /dev/null; then \
+	@if command -v pmat >/dev/null 2>&1; then \
 		pmat analyze --min-grade A+ recipes/$(RECIPE); \
 	else \
 		echo "$(YELLOW)⚠️  PMAT not installed$(NC)"; \
@@ -188,7 +192,7 @@ status: ## Show cookbook status and quality metrics
 
 watch: ## Watch for changes and rebuild
 	@echo "$(CYAN)👀 Watching for changes...$(NC)"
-	@if command -v watchexec &> /dev/null; then \
+	@if command -v watchexec >/dev/null 2>&1; then \
 		watchexec -e md,toml "make build"; \
 	else \
 		echo "$(YELLOW)⚠️  watchexec not installed, using mdbook serve instead$(NC)"; \
