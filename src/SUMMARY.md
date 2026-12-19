@@ -1,6 +1,6 @@
 # Summary
 
-[Introduction](intro.md)
+[Introduction](introduction.md)
 
 - [Recipe 1: Vector Iteration and Accumulation](r01-vec-sum.md)
 - [Recipe 2: Safe Indexing with `Fin n` and `requires`](r02-fin-safe-index.md)
