@@ -1,0 +1,7 @@
+def safe_get (a : Vec f64 n) (k : Fin n) : f64
+  requires a.len > 0 :=
+  a[k]
+
+def main : f64 :=
+  let v := [3.5, 6.5, 9.5]
+  safe_get v (fin v 1)
