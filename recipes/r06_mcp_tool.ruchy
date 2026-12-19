@@ -1,0 +1,6 @@
+tool def add_one (x : Int) : Result Int Str := Ok (x + 1)
+
+def main : Int :=
+  match add_one 41
+  | Ok v => v
+  | Err _ => 0

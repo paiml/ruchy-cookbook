@@ -1,0 +1,6 @@
+def main : Int :=
+  let xs := [10, 20, 30, 40]
+  let mut acc := 0
+  for i in 0..4 do
+    acc := acc + xs[i]
+  acc
