@@ -15,8 +15,9 @@ verify_dir() {
       continue
     fi
     count=$((count + 1))
-    "$RUCHY" check "$f" >/dev/null
-    got=$("$RUCHY" run "$f")
+    # explicit return: set -e is off when the self-test calls this from `if`
+    "$RUCHY" check "$f" >/dev/null || return 1
+    got=$("$RUCHY" run "$f") || return 1
     if [ ! -f "${f%.ruchy}.out" ]; then
       echo "FAIL: missing ${f%.ruchy}.out" >&2
       return 1
@@ -33,11 +34,15 @@ verify_dir() {
     return 1
   fi
 
-  if [ -f "$dir/r05_unit_tests.ruchy" ]; then
-    "$RUCHY" test "$dir/r05_unit_tests.ruchy" >/dev/null
-  fi
-
   echo "OK: verified $count recipes in $dir"
+}
+
+unit_tests() {
+  if [ ! -f "$1" ]; then
+    echo "FAIL: missing $1 (needed for ruchy test)" >&2
+    return 1
+  fi
+  "$RUCHY" test "$1" >/dev/null
 }
 
 self_test() {
@@ -49,6 +54,13 @@ self_test() {
     echo "SELF-TEST FAIL: empty dir must fail" >&2
     return 1
   fi
+  # positive control: without it, a missing or broken ruchy passes every case below
+  cp "$ROOT/recipes/r01_vec_sum.ruchy" "$ROOT/recipes/r01_vec_sum.out" "$tmp/"
+  if ! verify_dir "$tmp" >/dev/null; then
+    echo "SELF-TEST FAIL: known good recipe must pass (RUCHY=$RUCHY)" >&2
+    return 1
+  fi
+  rm "$tmp/r01_vec_sum.ruchy" "$tmp/r01_vec_sum.out"
   printf 'def main : Int := 1\n' > "$tmp/bad.ruchy"
   printf '2\n' > "$tmp/bad.out"
   if verify_dir "$tmp" 2>/dev/null; then
@@ -67,4 +79,5 @@ if [ "${1:-}" = "--self-test" ]; then
   self_test
 else
   verify_dir "$RECIPES"
+  unit_tests "$RECIPES/r05_unit_tests.ruchy"
 fi
