@@ -134,49 +134,10 @@ jobs:
 
           echo "✅ Core documentation exists"
 
-      - name: Check for broken links
-        run: |
-          set -euo pipefail
-          links=$(grep -oP '\]\(\K[^)#]+\.md' src/SUMMARY.md || true)
-          if [ -z "$links" ]; then
-            echo "::error::no chapter links found in src/SUMMARY.md"
-            exit 1
-          fi
-          missing=0
-          while IFS= read -r f; do
-            if [ ! -f "src/$f" ]; then
-              echo "::error::broken link: $f"
-              missing=1
-            fi
-          done <<< "$links"
-          exit "$missing"
-
-      - name: Check that every include target exists
-        run: |
-          set -euo pipefail
-          found=0
-          missing=0
-          while IFS= read -r md; do
-            while IFS= read -r target; do
-              found=$((found + 1))
-              # path, path:anchor and path:10:20 all start with the file
-              if [ ! -f "$(dirname "$md")/${target%%:*}" ]; then
-                echo "::error::missing include in $md: $target"
-                missing=1
-              fi
-            done < <(grep -oP '\{\{\s*#include\s+\K[^}\s]+' "$md" || true)
-          done < <(find src -name '*.md')
-          if [ "$found" -eq 0 ]; then
-            echo "::error::no include found under src/"
-            exit 1
-          fi
-          echo "checked $found include targets"
-          exit "$missing"
-
       - name: Install the pinned ruchy
         run: cargo install ruchy --version 5.20.0 --locked
 
-      - name: Verify every recipe (planted faults first)
+      - name: Verify links, includes and every recipe (planted faults first)
         run: |
           set -euo pipefail
           count=$(find recipes -maxdepth 1 -name '*.ruchy' | wc -l)
