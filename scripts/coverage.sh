@@ -15,6 +15,8 @@ echo "=============================="
 echo ""
 
 mkdir -p docs/quality/coverage-reports
+# Absolute: the loop below changes directory into each recipe.
+REPORT_DIR="$(pwd)/docs/quality/coverage-reports"
 
 total_coverage=0
 recipe_count=0
@@ -29,23 +31,43 @@ for recipe_dir in recipes/ch*/recipe-*/; do
     recipe_name=$(basename "$(dirname "$recipe_dir")")/$(basename "$recipe_dir")
     echo -e "${CYAN}Coverage for: $recipe_name${NC}"
 
+    report_file="$REPORT_DIR/${recipe_name//\//-}.txt"
     cd "$recipe_dir"
 
-    if ruchy test --coverage > coverage_output.txt 2>&1; then
-        # Extract coverage percentage (this will vary based on actual ruchy output)
-        coverage=$(grep -oP '\d+\.\d+%' coverage_output.txt | head -1 | tr -d '%' || echo "0")
-
-        if (( $(echo "$coverage >= $min_coverage" | bc -l) )); then
-            echo -e "${GREEN}✅ Coverage: ${coverage}%${NC}"
-        else
-            echo -e "${YELLOW}⚠️  Coverage: ${coverage}% (below ${min_coverage}%)${NC}"
+    if ruchy test --coverage > "$report_file" 2>&1; then
+        # Read the percentage only from lines that name coverage (e.g. "Overall Coverage: 92.5%").
+        # Zero such lines, a coverage line with other than one percentage, or coverage lines that
+        # disagree numerically leave no measured value, which fails the recipe below.
+        if ! coverage="$(awk '
+            tolower($0) ~ /coverage/ {
+                line = $0
+                n = gsub(/[0-9]+(\.[0-9]+)?%/, "&", line)
+                if (n == 0) next
+                if (n != 1) { bad = 1; next }
+                match($0, /[0-9]+(\.[0-9]+)?%/)
+                text = substr($0, RSTART, RLENGTH - 1)
+                count++
+                if (count == 1) { first = text; firstnum = text + 0 }
+                else if (text + 0 != firstnum) bad = 1
+            }
+            END { if (count == 0 || bad) exit 1; print first }
+        ' "$report_file")"; then
+            coverage=""
         fi
 
-        total_coverage=$(echo "$total_coverage + $coverage" | bc)
-        recipe_count=$((recipe_count + 1))
+        if [ -z "$coverage" ]; then
+            echo -e "${RED}❌ Coverage percentage not found in report${NC}"
+            failed_count=$((failed_count + 1))
+        else
+            if (( $(echo "$coverage >= $min_coverage" | bc -l) )); then
+                echo -e "${GREEN}✅ Coverage: ${coverage}%${NC}"
+            else
+                echo -e "${YELLOW}⚠️  Coverage: ${coverage}% (below ${min_coverage}%)${NC}"
+            fi
 
-        # Save coverage report
-        cp coverage_output.txt "../../docs/quality/coverage-reports/${recipe_name//\//-}.txt" || true
+            total_coverage=$(echo "$total_coverage + $coverage" | bc)
+            recipe_count=$((recipe_count + 1))
+        fi
     else
         echo -e "${RED}❌ Coverage generation failed${NC}"
         failed_count=$((failed_count + 1))
