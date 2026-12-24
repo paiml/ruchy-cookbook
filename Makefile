@@ -33,7 +33,7 @@ clean: ## Remove all build artifacts
 test: ## Test all recipes compile and run
 	@echo "$(CYAN)🧪 Testing all recipes...$(NC)"
 	@if command -v ruchy >/dev/null 2>&1; then \
-		./scripts/test-all-recipes.sh; \
+		bash scripts/verify-cookbook.sh --self-test && bash scripts/verify-cookbook.sh; \
 	else \
 		echo "$(RED)❌ Ruchy not installed - cannot test recipes$(NC)"; \
 		echo "$(YELLOW)    Install Ruchy from https://ruchy-lang.org$(NC)"; \
