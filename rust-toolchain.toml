@@ -1,0 +1,4 @@
+# The release main was last green on in Quality Gates. Move it by a pull request.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
