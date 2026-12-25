@@ -86,37 +86,18 @@ jobs:
 
       - name: Recipe quality check
         run: |
+          set -euo pipefail
           echo "📊 Recipe Quality Metrics:"
 
-          total_recipes=$(find recipes/ -name "main.ruchy" | wc -l)
+          # A recipe is one file recipes/<name>.ruchy; the step further down checks and runs each.
+          total_recipes=$(find recipes -maxdepth 1 -type f -name '*.ruchy' | wc -l)
 
           if [ "$total_recipes" -eq 0 ]; then
-            echo "⚠️  No recipes found yet"
-            exit 0
+            echo "::error::no recipe found as recipes/*.ruchy"
+            exit 1
           fi
 
           echo "Total recipes: $total_recipes"
-
-          # Check each recipe has tests
-          for recipe_dir in recipes/ch*/recipe-*/; do
-            if [ ! -d "$recipe_dir" ]; then
-              continue
-            fi
-
-            recipe_name=$(basename "$(dirname "$recipe_dir")")/$(basename "$recipe_dir")
-
-            # Count test files
-            test_count=0
-            [ -f "$recipe_dir/tests/unit_tests.ruchy" ] && test_count=$((test_count + 1))
-            [ -f "$recipe_dir/tests/property_tests.ruchy" ] && test_count=$((test_count + 1))
-            [ -f "$recipe_dir/tests/integration_tests.ruchy" ] && test_count=$((test_count + 1))
-
-            if [ "$test_count" -lt 2 ]; then
-              echo "⚠️  $recipe_name has only $test_count test file(s)"
-            else
-              echo "✅ $recipe_name has $test_count test file(s)"
-            fi
-          done
 
       - name: Documentation check
         run: |
